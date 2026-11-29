@@ -9,6 +9,7 @@ Daily IPO tracker run:
 import os
 import sys
 import shutil
+import json
 from datetime import date
 
 from ipo_bot.scrape import (
@@ -18,10 +19,10 @@ from ipo_bot.scrape import (
     scrape_company_financials,
 )
 from ipo_bot.site import render_site
-from ipo_bot.market import market_snapshot
+from ipo_bot.market import market_snapshot, load_previous_snapshot
 from ipo_bot.notify import send_email, describe_record_for_email
 
-SITE_URL = os.environ.get("SITE_URL", "https://tushar-mishra999.github.io/ipo-bot/")
+SITE_URL = os.environ.get("SITE_URL") or "https://tushar-mishra999.github.io/ipo-bot/"
 
 
 def build_records():
@@ -73,9 +74,12 @@ def main():
     records = build_records()
 
     os.makedirs("docs", exist_ok=True)
-    html_out = render_site(records, os.environ.get("ANALYSIS_API_URL", ""), market_snapshot())
+    market = market_snapshot(load_previous_snapshot(SITE_URL))
+    html_out = render_site(records, os.environ.get("ANALYSIS_API_URL", ""), market)
     with open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(html_out)
+    with open("docs/market_snapshot.json", "w", encoding="utf-8") as f:
+        json.dump(market, f, ensure_ascii=False)
     for asset in ("analysis.js", "refresh.js", "analyzer_config.json", "metric_info.json", "favicon.png"):
         shutil.copyfile(os.path.join("ipo_bot", asset), os.path.join("docs", asset))
     print("Wrote docs/index.html")

@@ -31,7 +31,7 @@ def render_site(records, ai_endpoint="", market=None):
         quote = quotes.get(key)
         if quote:
             value = f'{quote["value"]:,.2f}' if key in ("nifty", "sensex") else f'{quote["value"]:,.0f}'
-            detail = quote.get('as_of') or f'Latest {quote.get("session", "")} rate'
+            detail = ('Last available: ' if quote.get('stale') else '') + (quote.get('as_of') or f'Latest {quote.get("session", "")} rate')
             source = html.escape(quote['source'])
             url = html.escape(quote['url'], quote=True)
             quote_cards.append(f'<div class="market-card"><span>{label}</span><strong>{"₹" if key in ("gold", "silver") else ""}{value}</strong><small>{html.escape(unit)} · <a href="{url}" target="_blank" rel="noopener noreferrer">{source}</a></small><small>{html.escape(detail)}</small></div>')
